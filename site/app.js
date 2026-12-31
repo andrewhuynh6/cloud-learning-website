@@ -118,12 +118,13 @@ const shootOnce = (options) => new Promise((resolve) => {
   court.shoot(options, (made) => { if (mine === flow) resolve(made); });
   court.focus();
 });
-async function takeShot({ spot, open }) {
+async function takeShot({ spot, open, scored }) {
   const skill = player ? player.shooting : 40;
-  const guide = open ? 0.66 : 0.32, help = open ? 0.05 + skill / 1600 : 0.02 + skill / 5000;
-  for (let tries = open ? 2 : 1; tries > 0; tries -= 1) {
-    show('strip', el('p', '', open ? 'Wide open. Drag back from the ball, aim, and let go.' : 'You are being guarded. Aim high to clear the defender.', window.matchMedia('(hover: hover)').matches ? ' (Keyboard: arrows, then Space.)' : ''));
-    if (await shootOnce({ spot, guard: !open, guide, help })) return true;
+  const guide = open ? 0.66 : 0.32, help = open ? 0.05 + skill / 1600 : 0.012 + skill / 6000;
+  const chances = open ? 2 : 1;
+  for (let tries = chances; tries > 0; tries -= 1) {
+    show('strip', el('p', '', open ? 'Wide open. Drag back from the ball, aim, and let go.' : 'Hand in your face, so your aim sways. Aim high and time it.', window.matchMedia('(hover: hover)').matches ? ' (Keyboard: arrows, then Space.)' : ''));
+    if (await shootOnce({ spot, guard: !open, guide, help, scored, again: tries < chances })) return true;
     if (tries > 1) { court.shout('REBOUND!'); await wait(700); }
   }
   return false;
@@ -277,18 +278,18 @@ async function season() {
       { label: ok ? 'Shoot the open 2' : 'Force a 2', className: 'main', value: 2 }, { label: ok ? 'Pull up for 3' : 'Force a 3', value: 3 }]);
     if (right) correct += 1;
     if (right && item.again) fixed.push(item.id);
-    if (await takeShot({ spot: next === 3 ? 140 : pickOne([72, 104]), open: right })) game.us += next;
-    scoreBug(game);
+    await takeShot({ spot: next === 3 ? 140 : pickOne([72, 104]), open: right, scored: () => { game.us += next; scoreBug(game); } });
     const theirs = pickOne([0, 0, 2, 2, 3]);
-    show('strip', el('p', '', theirs ? `${game.rival} answers with a ${theirs}.` : `${game.rival} misses at the other end.`));
-    await wait(900);
-    game.them += theirs; scoreBug(game);
-    await wait(500);
+    show('strip', el('p', '', `${game.rival} brings it back up. You are on defence.`));
+    await new Promise((resolve) => {
+      const mine = flow;
+      court.rival(theirs === 3 ? 140 : 96, theirs > 0, () => { if (mine === flow) { game.them += theirs; scoreBug(game); } }, () => { if (mine === flow) resolve(); });
+    });
   }
   if (game.us === game.them) {
     game.clock = 'Q4 0:03'; scoreBug(game); court.place(104, false);
     await choose('', [coachSays('Still tied. Three seconds. You know what to do.')], go('Take the last shot'));
-    if (await takeShot({ spot: 104, open: false })) game.us += 2; else game.them += 1;
+    if (!await takeShot({ spot: 104, open: false, scored: () => { game.us += 2; scoreBug(game); } })) game.them += 1;
   }
   game.clock = 'FINAL'; scoreBug(game);
   const won = game.us > game.them;
@@ -296,6 +297,7 @@ async function season() {
   await choose('', [coachSays(`${won ? 'That is how you close a game.' : 'It happens. We learn from the tape.'} You got ${correct} of 3 cloud questions right.${fixed.length ? ' And you fixed one you used to miss.' : ''}`)], go('Finish the season'));
 
   court.go('locker'); court.dress(look()); hud();
+  const start = Object.fromEntries(STATS.map(([key]) => [key, player[key]]));
   const event = Game.pickEvent(player);
   const pick = await choose('', [says(look(), player.name.toUpperCase(), event.text)], event.choices.map(([label]) => ({ label })), true);
   Game.apply(player, event.choices[pick][1]);
@@ -305,11 +307,13 @@ async function season() {
   player.history.push(`${STAGES[was]} ${wasYear}: ${line.ppg} points, ${line.rpg} rebounds, ${line.apg} assists${line.champion ? ', champion' : ''}`);
   const news = Game.advance(player);
   Career.save(player);
-  await newspaper(line, was, wasYear, news, won, game);
+  const changes = STATS.filter(([key]) => key !== 'grades' || was === 'hs' || was === 'college')
+    .map(([key, label]) => [label, Math.round(player[key]) - Math.round(start[key])]).filter(([, n]) => n);
+  await newspaper(line, was, wasYear, news, won, game, changes);
   home();
 }
 
-async function newspaper(line, was, year, news, won, game) {
+async function newspaper(line, was, year, news, won, game, changes = []) {
   const N = player.name.toUpperCase();
   const headline = line.champion ? `${N} WINS IT ALL` : line.allStar ? `${N} IS AN ALL-STAR` : line.injured ? `${N} HURT, SEASON CUT SHORT`
     : line.ppg >= 25 ? `NOBODY CAN GUARD ${N}` : won ? `${N} SINKS ${game.rival}` : line.ppg >= 14 ? `${N} KEEPS CLIMBING` : `${N} STILL LEARNING`;
@@ -318,7 +322,8 @@ async function newspaper(line, was, year, news, won, game) {
   await choose('', [el('div', 'paper', el('div', 'mast', el('span', '', 'THE DAILY REBOUND'), el('span', '', `${STAGES[was]}, ${was === 'nba' ? 'season' : 'year'} ${year}`)),
     el('h2', '', headline),
     el('p', '', news || (line.injured ? 'An injury slowed things down. Rest would help.' : 'Another year of work is in the books.')),
-    el('div', 'line', stat(line.ppg, 'points'), stat(line.rpg, 'rebounds'), stat(line.apg, 'assists')))], go(player.over ? 'See my legacy' : 'Next year'));
+    el('div', 'line', stat(line.ppg, 'points'), stat(line.rpg, 'rebounds'), stat(line.apg, 'assists'))),
+    el('p', 'ui changes', ...changes.map(([label, n]) => el('span', n > 0 ? 'up' : 'down', `${label} ${n > 0 ? '+' : ''}${n}`)))], go(player.over ? 'See my legacy' : 'Next year'));
 }
 
 // Declaring for the draft, or deciding to retire

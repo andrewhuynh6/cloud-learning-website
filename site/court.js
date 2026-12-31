@@ -259,6 +259,11 @@ const Court = (() => {
       const v = { x: p.x * 4.4, y: p.y * 4.4 };
       const speed = Math.hypot(v.x, v.y), most = 292;
       if (speed > most) { v.x *= most / speed; v.y *= most / speed; }
+      if (s.guard && !calm) {
+        // A hand in your face: the aim sways, so you have to time it
+        const turn = Math.sin(time * 3.1) * 0.13, push = 1 + Math.sin(time * 4.3 + 1) * 0.09;
+        return { x: (v.x * Math.cos(turn) - v.y * Math.sin(turn)) * push, y: (v.x * Math.sin(turn) + v.y * Math.cos(turn)) * push };
+      }
       return v;
     }
     const hand = () => ({ x: manX() + 9, y: handY() - 6 });
@@ -273,6 +278,8 @@ const Court = (() => {
     function drawAim() {
       if (!s.aim) return;
       const from = hand();
+      // Where your last miss went, so you can correct it
+      if (s.ghost) s.ghost.forEach(([x, y]) => box(g, x - 1, y - 1, 2, 2, 'rgba(29,26,38,0.45)'));
       if (!s.pull) {
         // A hand that shows the gesture until you touch the court
         const t = calm ? 0.6 : (time * 0.55) % 1, k = Math.min(1, t * 1.6);
@@ -301,7 +308,7 @@ const Court = (() => {
       let out = v;
       if (best && Math.abs(speed / best.speed - 1) < s.aim.help) out = { x: Math.cos(best.angle) * best.speed, y: -Math.sin(best.angle) * best.speed };
       s.aim = null; s.pull = null;
-      s.next = out;
+      s.next = out; s.path = [];
       s.mode = 'jump'; s.clock = 0;
     }
 
@@ -311,8 +318,15 @@ const Court = (() => {
       s.done = null;
       s.clock = 0;
       s.mode = made ? 'party' : 'sad';
-      if (made) { s.cheer = 1.6; s.net = 1; SOUND.score(); burst(24, hoopX(), rimY() + 8); } else SOUND.miss();
-      shout(how);
+      s.ghost = made ? null : (s.path || []).filter((_, i) => i % 4 === 0);
+      if (s.rival) {
+        if (made) { s.net = 1; SOUND.miss(); } else { s.cheer = 1; SOUND.bounce(); }
+        shout(made ? 'THEY SCORE' : 'THEY MISS');
+      } else {
+        if (made) { s.cheer = 1.6; s.net = 1; SOUND.score(); burst(24, hoopX(), rimY() + 8); } else SOUND.miss();
+        shout(how);
+      }
+      if (made && s.scored) s.scored();
       setTimeout(() => done(made), calm ? 500 : 1000);
     }
 
@@ -332,7 +346,7 @@ const Court = (() => {
           }
         }
         if (b.x + BALL > rx + 11 && b.x < rx + 15 && b.y > ry - 30 && b.y < ry + 8 && b.vx > 0) { b.x = rx + 11 - BALL; b.vx *= -0.55; b.rim = true; SOUND.rim(); }
-        if (s.guard && !b.blocked && b.age < 0.5) {
+        if (s.guard && !s.rival && !b.blocked && b.age < 0.5) {
           const gx = manX() + 33;
           if (b.x > gx - 13 && b.x < gx + 3 && b.y > floor - 66 && b.y < floor - 20) { b.blocked = true; b.vx = -70; b.vy = -30; }
         }
@@ -347,6 +361,7 @@ const Court = (() => {
         }
       }
       if (b.age < 1.6 && !b.scored) s.trail.push([b.x, b.y]);
+      if (!b.rim && !b.bounces && s.path) s.path.push([Math.round(b.x), Math.round(b.y)]);
       if (s.trail.length > 9) s.trail.shift();
     }
 
@@ -414,7 +429,8 @@ const Court = (() => {
       if (sky) drawSky();
       if (!locker) drawHoop();
       s.trail.forEach(([tx, ty], i) => box(g, tx - 1, ty - 1, i > 5 ? 3 : 2, i > 5 ? 3 : 2, 'rgba(255,250,240,0.7)'));
-      if (s.guard) drawMan({ kit: 'rival', skin: 1, hair: 2, colour: 0, number: 8 }, s.mode === 'jump' || s.mode === 'air' ? 'guard1' : `guard${beat}`, x + 33, floor - (s.mode === 'jump' || (s.mode === 'air' && s.clock < 0.3) ? 6 : 0));
+      const them = { kit: 'rival', skin: 1, hair: 2, colour: 0, number: 8 };
+      if (s.guard) drawMan(s.rival ? s.look : them, s.mode === 'jump' || s.mode === 'air' ? 'guard1' : `guard${beat}`, x + 33, floor - (s.mode === 'jump' || (s.mode === 'air' && s.clock < 0.3) ? 6 : 0));
       let pose = `dribble${beat}`, lift = 0;
       if (s.mode === 'party') { pose = `party${beat}`; lift = beat * 5; }
       else if (s.mode === 'sad') pose = 'sad';
@@ -423,7 +439,7 @@ const Court = (() => {
       else if (s.aim) pose = 'ready';
       else if (locker || s.coach) pose = `stand${Math.floor(time * 1.4) % 2}`;
       if (!sky || roomy()) {
-        drawMan(s.look, pose, x, floor - lift);
+        drawMan(s.rival ? them : s.look, pose, x, floor - lift);
         if (s.coach) drawMan({ kit: 'coach', skin: 1, hair: 5, colour: 4 }, `point${Math.floor(time * 2) % 2}`, sky ? 34 : x - 48, floor);
       }
       if (s.mode === 'jump') drawBall(x + 9, floor - 60 - lift);
@@ -467,7 +483,7 @@ const Court = (() => {
     });
     window.addEventListener('keyup', (e) => { if (KEYS[e.key]) s.keys = { x: 0, y: 0 }; });
 
-    const calmDown = () => { s.mode = 'idle'; s.ball = null; s.aim = null; s.pull = null; s.keys = null; s.trail = []; s.guard = false; s.coach = false; s.done = null; };
+    const calmDown = () => { s.mode = 'idle'; s.ball = null; s.aim = null; s.pull = null; s.keys = null; s.trail = []; s.guard = false; s.rival = false; s.scored = null; s.path = null; s.coach = false; s.done = null; };
     return {
       go(place, { coach = false, live = false } = {}) {
         calmDown();
@@ -484,10 +500,23 @@ const Court = (() => {
       score(us, them) { s.us = us; s.them = them; },
       place(spot, guard) { calmDown(); s.spot = spot; s.guard = guard; },
       // guide: how much of the path you see. help: how forgiving the shot is.
-      shoot({ spot, guard, guide, help }, done) {
+      shoot({ spot, guard, guide, help, again = false, scored = null }, done) {
         calmDown();
-        Object.assign(s, { spot, guard, aim: { guide, help }, done });
+        if (!again) s.ghost = null;
+        Object.assign(s, { spot, guard, aim: { guide, help }, done, scored });
         canvas.tabIndex = 0;
+      },
+      // The other team's turn: they shoot over you, and the ball goes where the score says
+      rival(spot, made, scored, done) {
+        calmDown();
+        Object.assign(s, { spot, guard: true, rival: true, done, scored, mode: 'idle' });
+        const mine = done;
+        setTimeout(() => {
+          if (s.done !== mine) return; // you left the game
+          const best = perfect({ x: Math.cos(1.05), y: -Math.sin(1.05) }), speed = best.speed * (made ? 1 : 0.955);
+          s.next = { x: Math.cos(best.angle) * speed, y: -Math.sin(best.angle) * speed };
+          s.mode = 'jump'; s.clock = 0;
+        }, 700);
       },
       release, perfect, shout, focus: () => canvas.focus({ preventScroll: true }),
       party(words) { calmDown(); s.mode = 'party'; s.cheer = 4; burst(60, W / 2, H * 0.3); shout(words); SOUND.win(); },

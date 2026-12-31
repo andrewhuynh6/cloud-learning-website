@@ -117,3 +117,4 @@ section.part { margin-top: 22px; border-top: 3px solid var(--ink); padding-top: 
   #stage { min-height: 130px; }
 }
 @media (prefers-reduced-motion: reduce) { .shout.go { animation: hold 1.25s steps(1) forwards; } @keyframes hold { 0% { opacity: 1; } 100% { opacity: 0; } } }
+.changes { display: flex; flex-wrap: wrap; gap: 6px; } .changes span { padding: 3px 9px; color: #fff; background: var(--green); } .changes .down { background: var(--red); }
