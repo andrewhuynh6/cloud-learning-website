@@ -122,3 +122,8 @@ details { margin-top: 12px; }
 .start { display: grid; gap: 8px; max-width: 320px; }
 .start input, .start select { font: inherit; padding: 8px 10px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .start button { margin-top: 8px; }
+.answers { flex-direction: column; align-items: stretch; }
+.answers button { text-align: left; background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.answers button:disabled { cursor: default; }
+.answers button.is-right { border-color: #2e9e5b; box-shadow: inset 4px 0 0 #2e9e5b; }
+.answers button.is-wrong { border-color: #d9534f; box-shadow: inset 4px 0 0 #d9534f; }

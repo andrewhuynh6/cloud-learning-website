@@ -3,14 +3,16 @@ const Game = (() => {
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const roll = (lo, hi) => lo + Math.random() * (hi - lo);
 
+  // Each kind of training is powered by one cloud topic.
   const FOCUS = {
-    shoot:  { label: 'Shooting practice', skill: 'shooting', health: -5 },
-    weights:{ label: 'Weight room', skill: 'athleticism', health: -8 },
-    film:   { label: 'Study game film', skill: 'iq', health: 0 },
-    class:  { label: 'Hit the books', skill: 'iq', health: 0, grades: 15, school: true },
-    rest:   { label: 'Rest and recover', health: 30 },
-    brand:  { label: 'Build your name', health: -2, hype: 10, grades: -6 }
+    shoot:  { label: 'Shooting practice', topic: 'compute', skill: 'shooting', health: -5 },
+    weights:{ label: 'Weight room', topic: 'storage', skill: 'athleticism', health: -8 },
+    film:   { label: 'Study game film', topic: 'networking', skill: 'iq', health: 0 },
+    class:  { label: 'Hit the books', topic: 'permissions', skill: 'iq', health: 0, grades: 18, school: true },
+    rest:   { label: 'Rest and recover', topic: 'basics', health: 30 },
+    brand:  { label: 'Build your name', topic: 'cost', health: -2, hype: 12, grades: -6 }
   };
+  const QUESTIONS_PER_SEASON = 3;
 
   const EVENTS = [
     { text: 'Rivalry game tonight and your ankle is sore.', choices: [
@@ -34,7 +36,7 @@ const Game = (() => {
       name: name || 'Rookie', position, stage: 'hs', year: 1, age: 14,
       shooting: roll(30, 40), athleticism: roll(30, 40), iq: roll(30, 40),
       health: 100, grades: 72, hype: 10, money: 0,
-      rings: 0, allStars: 0, nbaSeasons: 0, nbaPoints: 0, tryouts: 0,
+      cloudPoints: 0, correct: 0, answered: 0, rings: 0, allStars: 0, nbaSeasons: 0, nbaPoints: 0, tryouts: 0,
       school: '', over: false, awaiting: null
     };
     if (position === 'Guard') p.shooting += 8;
@@ -62,10 +64,16 @@ const Game = (() => {
   }
 
   // One season: training, natural growth or decline, then the games.
-  function playSeason(p, focusKey) {
+  // correct = how many cloud questions you got right in training.
+  function playSeason(p, focusKey, correct) {
     const f = FOCUS[focusKey];
-    if (f.skill) apply(p, { [f.skill]: (p.age <= 25 ? roll(3.5, 6.5) : roll(1, 3)) * (focusKey === 'class' ? 0.3 : 1) });
-    apply(p, { health: f.health, grades: f.grades || 0, hype: f.hype || 0 });
+    const effort = 0.2 + 0.8 * (correct / QUESTIONS_PER_SEASON);
+    p.correct += correct;
+    p.answered += QUESTIONS_PER_SEASON;
+    p.cloudPoints += correct * 10;
+    if (f.skill) apply(p, { [f.skill]: (p.age <= 25 ? roll(6, 8) : roll(2.5, 3.5)) * effort * (focusKey === 'class' ? 0.3 : 1) });
+    const gain = (n = 0) => (n > 0 ? n * effort : n);
+    apply(p, { health: f.health, grades: gain(f.grades), hype: gain(f.hype) });
     if (p.age <= 23) apply(p, { shooting: roll(0.3, 2), athleticism: roll(0.3, 2), iq: roll(0.3, 2) });
     if (p.age >= 31) apply(p, { athleticism: -(p.age - 29) * 1.2, shooting: -1 });
 
@@ -141,12 +149,12 @@ const Game = (() => {
   function legacy(p) {
     const avg = p.nbaSeasons ? p.nbaPoints / p.nbaSeasons : 0;
     const score = Math.round(p.rings * 120 + p.allStars * 50 + p.nbaSeasons * 20 + avg * 8);
-    const title = !p.nbaSeasons ? 'Never reached the NBA' : score >= 1300 ? 'Hall of Famer'
+    const title = !p.nbaSeasons ? 'Never reached the NBA' : score >= 1400 ? 'Hall of Famer'
       : score >= 800 ? 'Franchise star' : score >= 350 ? 'Solid pro' : 'Role player';
     return { score, title, avg: +avg.toFixed(1) };
   }
 
-  return { FOCUS, newPlayer, rating, apply, focusChoices, pickEvent, playSeason, draft, advance, legacy };
+  return { FOCUS, QUESTIONS_PER_SEASON, newPlayer, rating, apply, focusChoices, pickEvent, playSeason, draft, advance, legacy };
 })();
 
 if (typeof module !== 'undefined') module.exports = Game;
@@ -192,7 +200,7 @@ if (typeof document !== 'undefined') {
 
   function header() {
     const money = player.money ? ` · $${player.money}M earned` : '';
-    return el('p', `${player.name} · ${player.position} · age ${player.age} · ${STAGES[player.stage]}, season ${player.stage === 'nba' ? player.nbaSeasons + 1 : player.year}${money}`, 'eyebrow');
+    return el('p', `${player.name} · ${player.position} · age ${player.age} · ${STAGES[player.stage]}, season ${player.stage === 'nba' ? player.nbaSeasons + 1 : player.year}${money} · ${player.cloudPoints} cloud points`, 'eyebrow');
   }
 
   const actions = (...buttons) => { const d = el('div', '', 'actions'); d.append(...buttons); return d; };
@@ -218,23 +226,71 @@ if (typeof document !== 'undefined') {
 
   function chooseFocus() {
     if (player.over) return finish();
-    const choices = Game.focusChoices(player).map(([key, f]) => button(f.label, () => runEvent(key)));
-    show(header(), newsBox(), statsBar(), el('h2', 'What do you work on this season?'), actions(...choices));
+    const choices = Game.focusChoices(player).map(([key, f]) => button(`${f.label} (${f.topic})`, () => train(key)));
+    show(header(), newsBox(), statsBar(), el('h2', 'What do you work on this season?'),
+      el('p', 'Answer cloud questions to train. More right answers, bigger gains.'), actions(...choices));
   }
 
-  function runEvent(focusKey) {
+  const shuffle = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  // Deals questions like a deck of cards, so none repeats until all are used.
+  function draw(topic) {
+    player.decks = player.decks || {};
+    if (!player.decks[topic] || player.decks[topic].length === 0) player.decks[topic] = shuffle(QUESTIONS[topic]);
+    return player.decks[topic].pop();
+  }
+
+  function train(focusKey) {
+    const { topic } = Game.FOCUS[focusKey];
+    let asked = 0;
+    let correct = 0;
+    const ask = () => {
+      const [question, options, why] = draw(topic);
+      const feedback = el('div', '', 'news');
+      const buttons = shuffle(options).map((option) => button(option, () => {
+        const right = option === options[0];
+        asked += 1;
+        if (right) correct += 1;
+        buttons.forEach((b) => {
+          b.disabled = true;
+          if (b.textContent === options[0]) b.classList.add('is-right');
+          else if (b.textContent === option) b.classList.add('is-wrong');
+        });
+        const lesson = el('a', `Review the ${topic} lesson`);
+        lesson.href = `${topic}.html`;
+        lesson.target = '_blank';
+        const last = asked === Game.QUESTIONS_PER_SEASON;
+        feedback.append(el('p', right ? `Correct, +10 points. ${why}` : `Not quite. ${why}`));
+        if (!right) feedback.append(lesson);
+        feedback.append(actions(button(last ? 'Play the season' : 'Next question', last ? () => runEvent(focusKey, correct) : ask)));
+      }));
+      const list = actions(...buttons);
+      list.classList.add('answers');
+      show(header(), el('p', `Training: ${topic} question ${asked + 1} of ${Game.QUESTIONS_PER_SEASON}`), el('h2', question), list, feedback);
+    };
+    ask();
+  }
+
+  function runEvent(focusKey, correct) {
     const event = Game.pickEvent(player);
     const choices = event.choices.map(([label, change]) => button(label, () => {
       Game.apply(player, change);
-      season(focusKey);
+      season(focusKey, correct);
     }));
     show(header(), statsBar(), el('h2', event.text), actions(...choices));
   }
 
-  function season(focusKey) {
+  function season(focusKey, correct) {
     const stage = STAGES[player.stage];
-    const line = Game.playSeason(player, focusKey);
-    news = [`${stage} season: ${line.ppg} points, ${line.rpg} rebounds, ${line.apg} assists a game.`];
+    const line = Game.playSeason(player, focusKey, correct);
+    news = [`Training: ${correct} of ${Game.QUESTIONS_PER_SEASON} correct.`, `${stage} season: ${line.ppg} points, ${line.rpg} rebounds, ${line.apg} assists a game.`];
     if (line.injured) news.push('An injury cost you part of the season.');
     if (line.champion) news.push('Your team won the championship!');
     if (line.allStar) news.push('You were named an All-Star.');
@@ -258,7 +314,7 @@ if (typeof document !== 'undefined') {
     const result = Game.legacy(player);
     saveBest(result.score);
     const summary = el('ul');
-    [`${player.nbaSeasons} NBA seasons, ${result.avg} points a game`, `${player.rings} championships, ${player.allStars} All-Star picks`,
+    [`${player.cloudPoints} cloud points: ${player.correct} of ${player.answered} questions right`, `${player.nbaSeasons} NBA seasons, ${result.avg} points a game`, `${player.rings} championships, ${player.allStars} All-Star picks`,
       `$${player.money}M earned`, `Legacy score ${result.score} (best ${best()})`].forEach((t) => summary.append(el('li', t)));
     show(newsBox(), el('h2', `${player.name}: ${result.title}`), summary, actions(button('Start a new career', start)));
   }
