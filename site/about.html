@@ -13,9 +13,12 @@
       <a class="brand" href="index.html">Cloud notes</a>
       <nav aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="storage.html">Storage</a>
+        <a href="basics.html">Basics</a>
         <a href="compute.html">Compute</a>
+        <a href="storage.html">Storage</a>
         <a href="networking.html">Networking</a>
+        <a href="permissions.html">Permissions</a>
+        <a href="cost.html">Cost</a>
         <a href="about.html" aria-current="page">About</a>
       </nav>
     </div>
@@ -24,14 +27,16 @@
     <h1>About this project</h1>
     <p class="lead">I'm Andrew, a second-year computing science student at SFU, working toward a cloud engineering internship.</p>
     <h2>How it's built</h2>
-    <p>Plain HTML and CSS, stored in Amazon S3 and delivered by Amazon CloudFront.</p>
+    <p>Plain HTML, CSS and a little JavaScript.</p>
     <h2>What's next</h2>
     <ul>
-      <li>Quizzes with saved scores (Lambda and DynamoDB)</li>
+      <li>Hosting on Amazon S3 and CloudFront</li>
       <li>Automatic deployment with GitHub Actions</li>
+      <li>Quiz scores saved with Lambda and DynamoDB</li>
       <li>The whole setup described in Terraform</li>
     </ul>
   </main>
   <footer class="wrap">Built by Andrew while learning cloud.</footer>
+  <script src="learn.js"></script>
 </body>
 </html>

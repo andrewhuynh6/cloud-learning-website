@@ -1,6 +1,12 @@
 # Cloud learning website
 
-My notes on cloud fundamentals, hosted on AWS. Version 1 is plain HTML and CSS in `site/`.
+My notes on cloud fundamentals, hosted on AWS. Six short lessons with quizzes, in plain HTML, CSS and JavaScript in `site/`.
+
+## Start learning
+
+Open `site/index.html` in your browser and do one lesson a day. No AWS account needed.
+
+The AWS steps below can wait until you finish the lessons.
 
 ## Preview on your Mac
 

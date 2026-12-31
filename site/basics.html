@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The cloud is other people's computers, rented over the internet, that you set up with a few clicks or some code.">
+  <title>What the cloud is | Cloud notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Cloud notes</a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="basics.html" aria-current="page">Basics</a>
+        <a href="compute.html">Compute</a>
+        <a href="storage.html">Storage</a>
+        <a href="networking.html">Networking</a>
+        <a href="permissions.html">Permissions</a>
+        <a href="cost.html">Cost</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="eyebrow">Day 1</p>
+    <h1>What the cloud is</h1>
+    <p class="lead">The cloud is other people's computers, rented over the internet, that you set up with a few clicks or some code.</p>
+    <p class="picture"><strong>Picture it:</strong> Instead of buying a generator, you plug into the power grid and pay for what you use.</p>
+    <h2>Key ideas</h2>
+    <dl>
+      <dt>Region and availability zone</dt>
+      <dd>A region is a geographic area. Each has several separate zones, so one failure need not take everything down.</dd>
+      <dt>IaaS, PaaS, SaaS</dt>
+      <dd>You rent raw machines (IaaS, like EC2), a platform that runs your code (PaaS), or finished software (SaaS, like Gmail).</dd>
+      <dt>Providers</dt>
+      <dd>AWS, Microsoft Azure and Google Cloud. The ideas carry over; the service names differ.</dd>
+      <dt>What a cloud engineer does</dt>
+      <dd>Builds and runs the systems apps live on: sets up servers and networks (often as code), automates deployments, watches for failures, fixes them, and keeps access and cost under control.</dd>
+    </dl>
+    <h2>Try it (no AWS account needed)</h2>
+    <p>Open three cloud intern or co-op job postings. List the tools that show up more than once. That list tells you what to learn after this week.</p>
+    <h2>Quiz</h2>
+    <form class="quiz" data-lesson="basics">
+      <fieldset data-answer="1">
+        <legend>1. Why use more than one availability zone?</legend>
+        <label><input type="radio" name="q0" value="0"> To pay less</label>
+        <label><input type="radio" name="q0" value="1"> So one failure does not take your app down</label>
+        <label><input type="radio" name="q0" value="2"> To get more services</label>
+        <p class="why" hidden>Zones are separate, so a problem in one can leave the others running.</p>
+      </fieldset>
+      <fieldset data-answer="2">
+        <legend>2. Gmail is an example of</legend>
+        <label><input type="radio" name="q1" value="0"> IaaS</label>
+        <label><input type="radio" name="q1" value="1"> PaaS</label>
+        <label><input type="radio" name="q1" value="2"> SaaS</label>
+        <p class="why" hidden>You use finished software and manage none of the machines.</p>
+      </fieldset>
+      <fieldset data-answer="0">
+        <legend>3. Which is a normal cloud engineer task?</legend>
+        <label><input type="radio" name="q2" value="0"> Automating how an app gets deployed</label>
+        <label><input type="radio" name="q2" value="1"> Designing company logos</label>
+        <label><input type="radio" name="q2" value="2"> Soldering circuit boards</label>
+        <p class="why" hidden>Automation is a large part of the job.</p>
+      </fieldset>
+      <fieldset data-answer="1">
+        <legend>4. With pay-as-you-go, you</legend>
+        <label><input type="radio" name="q3" value="0"> Buy servers up front</label>
+        <label><input type="radio" name="q3" value="1"> Pay for what you use</label>
+        <label><input type="radio" name="q3" value="2"> Never pay</label>
+        <p class="why" hidden>You rent, and the bill follows usage, so unused things left running still cost money.</p>
+      </fieldset>
+      <button type="submit">Check my answers</button>
+      <p class="score" role="status"></p>
+    </form>
+    <h2>In your own words</h2>
+    <label for="note">Explain this to a friend in three sentences. It saves in this browser only.</label>
+    <textarea id="note" data-note="basics" rows="4"></textarea>
+    <p class="next"><a href="compute.html">Next: Compute</a></p>
+  </main>
+  <footer class="wrap">Built by Andrew while learning cloud.</footer>
+  <script src="learn.js"></script>
+</body>
+</html>
