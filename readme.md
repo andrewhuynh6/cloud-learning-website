@@ -8,6 +8,14 @@ Open `site/index.html` in your browser and do one lesson a day. No AWS account n
 
 The AWS steps below can wait until you finish the lessons.
 
+## Live site (GitHub Pages)
+
+https://andrewhuynh6.github.io/cloud-learning-website/
+
+Turn it on once: make the repo public (GitHub Free needs that for Pages), then Settings, Pages, Source: **GitHub Actions**, then Actions, GitHub Pages, Run workflow. After that, a push that changes `site/` updates the site.
+
+The AWS sections below are for later practice.
+
 ## Preview on your Mac
 
 ```sh
