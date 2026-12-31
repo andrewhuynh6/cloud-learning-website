@@ -4,46 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Storage is where data stays when nothing is running.">
-  <title>Storage | Cloud notes</title>
+  <title>Storage | Road to the League</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="index.html">Cloud notes</a>
+      <a class="brand" href="index.html">🏀 Road to the League</a>
       <nav aria-label="Main">
-        <a href="index.html">Home</a>
+        <a href="index.html">My career</a>
         <a href="basics.html">Basics</a>
         <a href="compute.html">Compute</a>
         <a href="storage.html" aria-current="page">Storage</a>
         <a href="networking.html">Networking</a>
         <a href="permissions.html">Permissions</a>
         <a href="cost.html">Cost</a>
-        <a href="game.html">Game</a>
+        <a href="final.html">The Finals</a>
         <a href="about.html">About</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <p class="eyebrow">Day 3</p>
+    <div id="player-bar"></div>
+    <p class="eyebrow">Day 3 · 🏋️ Weight room, trains Athleticism</p>
     <h1>Storage</h1>
     <p class="lead">Storage is where data stays when nothing is running.</p>
+    <div class="arcade" id="lesson-game" hidden><div class="court" id="court"></div><div class="scene" id="lesson-panel"></div></div>
     <p class="picture"><strong>Picture it:</strong> Object storage is a coat check: hand over a whole item, get it back by its ticket. Block storage is the drawer inside your desk.</p>
-    <h2>Key ideas</h2>
+    <h2>Playbook</h2>
     <dl>
-      <dt>Object storage (Amazon S3)</dt>
-      <dd>Whole files, called objects, in buckets. Good for web pages, images and backups.</dd>
-      <dt>Block storage (Amazon EBS)</dt>
-      <dd>A virtual hard drive attached to a server.</dd>
-      <dt>File storage (Amazon EFS)</dt>
-      <dd>A shared folder several servers can use at once.</dd>
-      <dt>Databases (RDS, DynamoDB)</dt>
-      <dd>Records you search and update. RDS runs SQL databases; DynamoDB looks items up by key.</dd>
+      <div class="idea"><dt>Object storage (Amazon S3)</dt><dd>Whole files, called objects, in buckets. Good for web pages, images and backups.</dd></div>
+      <div class="idea"><dt>Block storage (Amazon EBS)</dt><dd>A virtual hard drive attached to a server.</dd></div>
+      <div class="idea"><dt>File storage (Amazon EFS)</dt><dd>A shared folder several servers can use at once.</dd></div>
+      <div class="idea"><dt>Databases (RDS, DynamoDB)</dt><dd>Records you search and update. RDS runs SQL databases; DynamoDB looks items up by key.</dd></div>
     </dl>
     <h2>Try it (no AWS account needed)</h2>
     <p>Run this in the project folder. In S3, each of these files would be one object, and its name would be its key.</p>
     <pre><code>ls -lh site</code></pre>
-    <h2>Quiz</h2>
+    <h2 class="quiz-title">Quiz</h2>
     <form class="quiz" data-lesson="storage">
       <fieldset data-answer="0">
         <legend>1. Where would you put a website's images?</legend>
@@ -73,7 +71,7 @@
         <label><input type="radio" name="q3" value="2"> Deleted after a day</label>
         <p class="why" hidden>You have to grant access on purpose.</p>
       </fieldset>
-      <button type="submit">Check my answers</button>
+      <button type="submit">Take my shots</button>
       <p class="score" role="status"></p>
     </form>
     <h2>In your own words</h2>
@@ -82,6 +80,8 @@
     <p class="next"><a href="networking.html">Next: Networking</a></p>
   </main>
   <footer class="wrap">Built by Andrew while learning cloud.</footer>
+  <script src="career.js"></script>
+  <script src="arena.js"></script>
   <script src="learn.js"></script>
 </body>
 </html>

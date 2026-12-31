@@ -1,6 +1,6 @@
 # Cloud learning website
 
-My notes on cloud fundamentals, hosted on AWS. Six short lessons with quizzes, in plain HTML, CSS and JavaScript in `site/`.
+**Road to the League:** a basketball career game that teaches cloud fundamentals. Lessons and quizzes power up your player. Plain HTML, CSS and JavaScript in `site/`.
 
 ## Start learning
 

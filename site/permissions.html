@@ -4,50 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Every action in the cloud asks one question: who may do what to which thing?">
-  <title>Permissions and security | Cloud notes</title>
+  <title>Permissions and security | Road to the League</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="index.html">Cloud notes</a>
+      <a class="brand" href="index.html">🏀 Road to the League</a>
       <nav aria-label="Main">
-        <a href="index.html">Home</a>
+        <a href="index.html">My career</a>
         <a href="basics.html">Basics</a>
         <a href="compute.html">Compute</a>
         <a href="storage.html">Storage</a>
         <a href="networking.html">Networking</a>
         <a href="permissions.html" aria-current="page">Permissions</a>
         <a href="cost.html">Cost</a>
-        <a href="game.html">Game</a>
+        <a href="final.html">The Finals</a>
         <a href="about.html">About</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <p class="eyebrow">Day 5</p>
+    <div id="player-bar"></div>
+    <p class="eyebrow">Day 5 · 🛡️ Defence drills, trains Basketball IQ</p>
     <h1>Permissions and security</h1>
     <p class="lead">Every action in the cloud asks one question: who may do what to which thing?</p>
+    <div class="arcade" id="lesson-game" hidden><div class="court" id="court"></div><div class="scene" id="lesson-panel"></div></div>
     <p class="picture"><strong>Picture it:</strong> A key card that opens only the rooms your job needs.</p>
-    <h2>Key ideas</h2>
+    <h2>Playbook</h2>
     <dl>
-      <dt>Root user</dt>
-      <dd>The account owner with every power. Protect it with multi-factor sign-in and do not use it daily.</dd>
-      <dt>IAM user, role, policy</dt>
-      <dd>A login, a temporary identity something can take on, and the document that says what is allowed.</dd>
-      <dt>Least privilege</dt>
-      <dd>Give only the access needed, nothing more.</dd>
-      <dt>Shared responsibility</dt>
-      <dd>AWS secures its buildings and hardware. You secure your data, settings and logins.</dd>
-      <dt>Access keys</dt>
-      <dd>Passwords for programs. Never put them in code or on GitHub.</dd>
+      <div class="idea"><dt>Root user</dt><dd>The account owner with every power. Protect it with multi-factor sign-in and do not use it daily.</dd></div>
+      <div class="idea"><dt>IAM user, role, policy</dt><dd>A login, a temporary identity something can take on, and the document that says what is allowed.</dd></div>
+      <div class="idea"><dt>Least privilege</dt><dd>Give only the access needed, nothing more.</dd></div>
+      <div class="idea"><dt>Shared responsibility</dt><dd>AWS secures its buildings and hardware. You secure your data, settings and logins.</dd></div>
+      <div class="idea"><dt>Access keys</dt><dd>Passwords for programs. Never put them in code or on GitHub.</dd></div>
     </dl>
     <h2>Try it (no AWS account needed)</h2>
     <p>Say out loud who can do what to which thing in this policy. Then run <code>ls -l site</code> and read who can write to your files.</p>
     <pre><code>{ "Effect": "Allow",
   "Action": "s3:GetObject",
   "Resource": "arn:aws:s3:::my-notes/*" }</code></pre>
-    <h2>Quiz</h2>
+    <h2 class="quiz-title">Quiz</h2>
     <form class="quiz" data-lesson="permissions">
       <fieldset data-answer="1">
         <legend>1. A program only reads one bucket. Give it</legend>
@@ -77,7 +74,7 @@
         <label><input type="radio" name="q3" value="2"> Shared with your team</label>
         <p class="why" hidden>If it is stolen, everything is.</p>
       </fieldset>
-      <button type="submit">Check my answers</button>
+      <button type="submit">Take my shots</button>
       <p class="score" role="status"></p>
     </form>
     <h2>In your own words</h2>
@@ -86,6 +83,8 @@
     <p class="next"><a href="cost.html">Next: Cost</a></p>
   </main>
   <footer class="wrap">Built by Andrew while learning cloud.</footer>
+  <script src="career.js"></script>
+  <script src="arena.js"></script>
   <script src="learn.js"></script>
 </body>
 </html>

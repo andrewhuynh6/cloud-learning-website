@@ -160,15 +160,22 @@ const Game = (() => {
 if (typeof module !== 'undefined') module.exports = Game;
 
 if (typeof document !== 'undefined') {
-  const screen = document.getElementById('game');
+  const panel = document.getElementById('game');
+  const court = document.getElementById('court');
   const STAGES = { hs: 'High school', college: 'College', gleague: 'G League', nba: 'NBA' };
   const LOOK = {
     shoot: ['🏀', 'Shooting'], weights: ['🏋️', 'Athleticism'], film: ['🎬', 'Basketball IQ'],
     class: ['📚', 'Grades and IQ'], rest: ['🛌', 'Health'], brand: ['📣', 'Hype']
   };
-  const POSITIONS = { Guard: ['⚡', 'Sharp shooter'], Forward: ['🦅', 'Does a bit of everything'], Center: ['🗼', 'Rules the paint'] };
+  const POSITIONS = { Guard: ['⚡', 'Sharp shooter'], Forward: ['🦅', 'Does it all'], Center: ['🗼', 'Rules the paint'] };
   const STATS = [['shooting', 'Shooting'], ['athleticism', 'Athletic'], ['iq', 'IQ'], ['health', 'Health'], ['hype', 'Hype'], ['grades', 'Grades']];
-  let player, before;
+  const RIVALS = { hs: ['Eastside', 'Lincoln', 'Harbour', 'Northview'], college: ['Tech', 'State', 'Coastal', 'Summit'], gleague: ['Rapid City', 'Bayou', 'Iron Town'], nba: ['Chicago', 'Boston', 'Miami', 'Denver', 'Toronto'] };
+  const arena = Arena.mount(court);
+  const hud = document.createElement('div');
+  hud.className = 'hud';
+  court.append(hud);
+  let player, before, match = null;
+  let firstScene = true;
 
   // Small helpers for building the page
   const el = (tag, text = '', className = '', ...kids) => {
@@ -190,6 +197,7 @@ if (typeof document !== 'undefined') {
     b.append(el('span', icon, 'tile-icon'), el('strong', title), el('small', note));
     return b;
   };
+  const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
   const shuffle = (list) => {
     const a = [...list];
     for (let i = a.length - 1; i > 0; i -= 1) {
@@ -198,17 +206,20 @@ if (typeof document !== 'undefined') {
     }
     return a;
   };
-  const best = () => { try { return Number(localStorage.getItem('best-career')) || 0; } catch { return 0; } };
-  const saveBest = (score) => { try { localStorage.setItem('best-career', Math.max(best(), score)); } catch { /* blocked */ } };
+  const best = () => Number(Career.read('best-career')) || 0;
+  const saveBest = (score) => Career.write('best-career', String(Math.max(best(), score)));
   const inSchool = () => player.stage === 'hs' || player.stage === 'college';
 
-  function jersey() {
-    const holder = el('div', '', 'jersey');
-    // Fixed markup; the number is always our own integer.
-    holder.innerHTML = `<svg viewBox="0 0 100 110" aria-hidden="true">
-      <path d="M30 6 Q50 24 70 6 L88 14 Q80 34 88 48 L88 104 L12 104 L12 48 Q20 34 12 14 Z" fill="var(--team)" stroke="var(--trim)" stroke-width="4"/>
-      <text x="50" y="80" text-anchor="middle" font-size="40" font-weight="800" fill="var(--trim)">${Number(player.number)}</text></svg>`;
-    return holder;
+  // Name, rating and score on top of the court
+  function drawHud() {
+    hud.replaceChildren();
+    if (player) {
+      hud.append(el('div', '', 'hud-player', el('b', String(Math.round(Game.rating(player)))), el('span', player.name), el('small', `☁️ ${player.cloudPoints}`)));
+      if (match) {
+        hud.append(el('div', '', 'hud-score', el('span', 'YOU'), el('b', String(match.us)), el('b', String(match.them)), el('span', match.rival)));
+      }
+    }
+    hud.append(Arena.soundButton());
   }
 
   function playerCard() {
@@ -228,7 +239,7 @@ if (typeof document !== 'undefined') {
       el('p', `${player.position} · Age ${player.age} · ${STAGES[player.stage]}, season ${season}`),
       el('p', `☁️ ${player.cloudPoints} cloud points${player.money ? ` · 💰 $${player.money}M` : ''}`));
     const overall = el('div', '', 'overall', el('b', String(Math.round(Game.rating(player)))), el('span', 'OVR'));
-    return el('section', '', `card-player stage-${player.stage}`, el('div', '', 'card-top', jersey(), info, overall), bars);
+    return el('section', '', `card-player stage-${player.stage}`, el('div', '', 'card-top', Career.jersey(player), info, overall), bars);
   }
 
   function timeline() {
@@ -236,49 +247,79 @@ if (typeof document !== 'undefined') {
     const now = player.over ? steps.length : steps.indexOf(player.stage);
     const road = el('ol', '', 'road');
     steps.forEach((s, i) => road.append(el('li', STAGES[s], i < now ? 'past' : i === now ? 'now' : '')));
-    const chart = el('div', '', 'seasons');
-    player.history.forEach((h) => {
-      const bar = el('span', h.champion ? '🏆' : h.allStar ? '⭐' : '', `season stage-${h.stage}`);
-      bar.style.height = `${Math.max(14, h.ppg * 2)}px`;
-      bar.title = `${STAGES[h.stage]}, age ${h.age}: ${h.ppg} points a game`;
-      chart.append(bar);
-    });
     const box = el('section', '', 'timeline', road);
-    if (player.history.length) box.append(chart, el('small', 'Points a game, season by season'));
+    if (player.history.length) {
+      const chart = el('div', '', 'seasons');
+      player.history.forEach((h) => {
+        const bar = el('span', h.champion ? '🏆' : h.allStar ? '⭐' : '', `season stage-${h.stage}`);
+        bar.style.height = `${Math.max(14, h.ppg * 2)}px`;
+        bar.title = `${STAGES[h.stage]}, age ${h.age}: ${h.ppg} points a game`;
+        chart.append(bar);
+      });
+      box.append(chart, el('small', 'Points a game, season by season'));
+    }
     return box;
   }
 
-  // Every scene sits under the player card and timeline.
-  function show(...scene) {
-    const panel = el('section', '', 'scene', ...scene);
-    screen.classList.remove('compact');
-    screen.replaceChildren(...(player ? [playerCard(), timeline()] : []), panel);
-    if (player) before = { ...player };
-    const title = panel.querySelector('h2');
-    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+  // The full lessons, listed under the game with your best score as stars.
+  function drawGyms() {
+    const { career, best: scores } = Career.lessons();
+    const mine = career === null || (player && career === player.id) ? scores : {};
+    document.getElementById('gyms').replaceChildren(...Object.entries(Career.GYMS).map(([topic, gym], i) => {
+      const stars = mine[topic] || 0;
+      const row = el('span', '★'.repeat(stars) + '☆'.repeat(4 - stars), 'stars');
+      row.setAttribute('role', 'img');
+      row.setAttribute('aria-label', `${stars} of 4 stars`);
+      const link = el('a', '', stars === 4 ? 'level done' : 'level', el('span', `DAY ${i + 1}`, 'level-day'), el('span', gym.icon, 'tile-icon'), el('strong', gym.name), row);
+      link.href = `${topic}.html`;
+      return link;
+    }));
   }
 
-  // Lessons and quizzes hide the stats, so the question fits on a phone screen.
-  function showCompact(...scene) {
-    show(...scene);
-    screen.classList.add('compact');
+  function refresh() {
+    if (player) arena.setPlayer(player);
+    drawHud();
+    drawGyms();
+    document.getElementById('career-stats').replaceChildren(...(player ? [playerCard(), timeline()] : []));
+    if (player) before = { ...player };
+  }
+
+  function show(...scene) {
+    panel.replaceChildren(...scene);
+    refresh();
+    const title = panel.querySelector('h2');
+    if (title && !firstScene) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+    firstScene = false;
   }
 
   function start() {
     player = null;
+    match = null;
     let position = 'Guard';
+    const draft = { stage: 'hs', number: Math.floor(Math.random() * 99) + 1, skin: 2 };
+    arena.rest();
+    arena.setPlayer(draft);
     const name = el('input');
-    name.id = 'name'; name.maxLength = 20; name.placeholder = 'Your player';
-    const label = el('label', 'Player name');
-    label.htmlFor = 'name';
-    const go = button('Start freshman year', () => {
-      player = Game.newPlayer(name.value.trim(), position);
-      player.number = Math.floor(Math.random() * 99) + 1;
-      player.history = [];
-      player.decks = {};
-      before = { ...player };
-      chooseFocus();
-    }, 'primary');
+    name.id = 'name'; name.maxLength = 16; name.placeholder = 'Rookie';
+    const number = el('input');
+    number.id = 'number'; number.type = 'number'; number.min = 0; number.max = 99; number.value = draft.number;
+    number.addEventListener('input', () => {
+      draft.number = Math.max(0, Math.min(99, Math.round(Number(number.value)) || 0));
+      arena.setPlayer(draft);
+    });
+    const nameLabel = el('label', 'Player name', '', name);
+    const numberLabel = el('label', 'Jersey number', '', number);
+    const swatches = SKIN.map((colour, i) => {
+      const b = button('', () => {
+        draft.skin = i;
+        arena.setPlayer(draft);
+        swatches.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      }, 'swatch');
+      b.style.background = colour;
+      b.setAttribute('aria-label', `Skin tone ${i + 1}`);
+      b.setAttribute('aria-pressed', String(i === draft.skin));
+      return b;
+    });
     const tiles = Object.entries(POSITIONS).map(([key, [icon, note]]) => {
       const t = tile(icon, key, note, () => {
         position = key;
@@ -287,16 +328,45 @@ if (typeof document !== 'undefined') {
       t.setAttribute('aria-pressed', String(key === position));
       return t;
     });
-    show(el('h2', 'Create your player'), label, name, el('p', 'Pick a position'), el('div', '', 'tiles', ...tiles), actions(go));
-    if (best()) screen.append(el('p', `🏆 Best legacy score: ${best()}`));
+    const go = button('START CAREER', () => {
+      player = Game.newPlayer(name.value.trim(), position);
+      Object.assign(player, { number: draft.number, skin: draft.skin, history: [], decks: {}, id: Date.now(), claimed: {} });
+      Career.beginCareer(player.id);
+      before = { ...player };
+      Career.save(player);
+      chooseFocus();
+    }, 'primary big');
+    show(el('h2', 'Create your player'), el('div', '', 'maker', nameLabel, numberLabel, el('div', '', 'swatches', ...swatches)),
+      el('div', '', 'tiles', ...tiles), actions(go), el('p', best() ? `🏆 Best legacy score: ${best()}` : ''));
+  }
+
+  // Adds what you earned on the lesson pages since you were last here.
+  function claimLessons() {
+    const earned = Career.unclaimed(player).map(({ topic, count }) => {
+      const gym = Career.GYMS[topic];
+      player.claimed[topic] = (player.claimed[topic] || 0) + count;
+      player.cloudPoints += count * 10;
+      Game.apply(player, { [gym.stat]: count });
+      return `${gym.icon} ${gym.name} lesson: +${count} ${gym.statName}, +${count * 10} cloud points`;
+    });
+    if (earned.length) Career.save(player);
+    return earned;
   }
 
   function chooseFocus() {
     if (player.over) return finish();
+    match = null;
+    arena.rest();
+    const earned = claimLessons();
     const tiles = Game.focusChoices(player).map(([key, f]) =>
-      tile(LOOK[key][0], f.label, `Learn ${f.topic} · ${LOOK[key][1]}`, () => train(key)));
-    show(el('h2', 'Pick your training'), el('p', 'Learn a short cloud lesson, then answer 3 questions. Right answers power up your player.'),
-      el('div', '', 'actions tiles', ...tiles));
+      tile(LOOK[key][0], f.label, `${f.topic} · boosts ${LOOK[key][1]}`, () => coach(key)));
+    show(el('h2', 'Pick your training'), ...earned.map((t) => el('p', t, 'earned')), el('div', '', 'actions tiles', ...tiles),
+      el('p', '', 'restart', button('Restart career', confirmRestart, 'quiet')));
+  }
+
+  function confirmRestart() {
+    show(el('h2', `End ${player.name}'s career and start again?`), el('p', 'Your best legacy score is kept.'),
+      actions(button('Keep playing', chooseFocus, 'primary'), button('Start again', start)));
   }
 
   // Deals questions like a deck of cards, so none repeats until all are used.
@@ -305,52 +375,55 @@ if (typeof document !== 'undefined') {
     return player.decks[topic].pop();
   }
 
-  function train(focusKey) {
+  function coach(focusKey) {
     const { topic } = Game.FOCUS[focusKey];
-    const total = Game.QUESTIONS_PER_SEASON;
-    const cards = Array.from({ length: total }, () => draw(topic));
-    const results = [];
-    const dots = () => el('div', '', 'dots', ...cards.map((_, i) =>
-      el('span', results[i] === undefined ? '' : results[i] ? '✓' : '✗', results[i] === undefined ? '' : results[i] ? 'hit' : 'miss')));
+    const cards = Array.from({ length: Game.QUESTIONS_PER_SEASON }, () => draw(topic));
+    show(el('h2', 'Coach has the game plan'),
+      el('div', '', 'coach', el('span', '🧢', 'coach-face'), el('ul', '', 'lesson-card', ...cards.map((c) => el('li', c[3])))),
+      actions(button('TIP OFF', () => tipOff(focusKey, cards), 'primary big')));
+  }
 
-    const ask = () => {
-      const [question, options, why] = cards[results.length];
-      const feedback = el('div', '', 'feedback');
-      feedback.setAttribute('role', 'status');
-      const progress = dots();
-      const buttons = shuffle(options).map((option) => button(option, () => {
-        const right = option === options[0];
-        results.push(right);
-        buttons.forEach((b) => {
-          b.disabled = true;
-          if (b.textContent === options[0]) b.classList.add('is-right');
-          else if (b.textContent === option) b.classList.add('is-wrong');
-        });
-        progress.replaceWith(dots());
-        const last = results.length === total;
-        feedback.append(el('p', right ? 'Swish! +10 cloud points' : 'Missed it.', right ? 'swish' : 'brick'), el('p', why));
-        if (!right) {
-          const lesson = el('a', `Review the ${topic} lesson`);
-          lesson.href = `${topic}.html`;
-          lesson.target = '_blank';
-          feedback.append(lesson);
+  // The last three possessions of a tied game
+  function tipOff(focusKey, cards) {
+    const tied = player.stage === 'hs' ? 58 : player.stage === 'college' ? 71 : 98;
+    match = { rival: pickOne(RIVALS[player.stage]), us: tied, them: tied };
+    let correct = 0;
+    let shots = 0;
+    const play = (i) => {
+      const [question, options, why] = cards[i];
+      Arena.possession({
+        arena, panel, question, options, why,
+        heading: el('p', `Final minute · possession ${i + 1} of ${cards.length}`, 'eyebrow'),
+        topic: Game.FOCUS[focusKey].topic,
+        skill: player.shooting,
+        nextLabel: i + 1 < cards.length ? 'NEXT PLAY' : 'FINAL BUZZER',
+        onAnswer: (right) => { if (right) correct += 1; },
+        onEnd: ({ made }) => {
+          if (made) { shots += 1; match.us += 3; }
+          match.them += pickOne([0, 0, 2, 2, 3]);
+          if (i + 1 < cards.length) { drawHud(); play(i + 1); } else buzzer(focusKey, correct, shots);
         }
-        const next = button(last ? 'Play the season' : 'Next question',
-          last ? () => runEvent(focusKey, results.filter(Boolean).length) : ask, 'primary');
-        feedback.append(actions(next));
-        next.focus();
-      }));
-      showCompact(progress, el('h2', question), el('div', '', 'actions answers', ...buttons), feedback);
+      });
     };
+    refresh();
+    play(0);
+  }
 
-    const facts = el('ul', '', 'lesson-card', ...cards.map((c) => el('li', c[3])));
-    showCompact(el('p', `${LOOK[focusKey][0]} ${topic} lesson`, 'eyebrow'), el('h2', 'Learn these, then take the quiz'), facts,
-      actions(button('Quiz me', ask, 'primary')));
+  function buzzer(focusKey, correct, shots) {
+    if (match.us === match.them) match.us += shots >= 2 ? 1 : -1; // overtime
+    const won = match.us > match.them;
+    Game.apply(player, { hype: shots * 2 + (won ? 3 : -2) });
+    if (won) arena.celebrate('YOU WIN!'); else arena.rest();
+    show(el('p', `You ${match.us} · ${match.rival} ${match.them}`, 'eyebrow'), el('h2', won ? 'You win the big game!' : 'You lose a close one.'),
+      el('p', `${shots} of 3 shots made. ${correct} of 3 questions right, +${correct * 10} cloud points.`),
+      actions(button('Continue', () => runEvent(focusKey, correct), 'primary')));
   }
 
   function runEvent(focusKey, correct) {
     const event = Game.pickEvent(player);
-    show(el('p', '💬 Something came up', 'eyebrow'), el('h2', event.text), actions(...event.choices.map(([label, change]) =>
+    match = null;
+    arena.rest();
+    show(el('p', '💬 Off the court', 'eyebrow'), el('h2', event.text), actions(...event.choices.map(([label, change]) =>
       button(label, () => { Game.apply(player, change); season(focusKey, correct); }))));
   }
 
@@ -359,44 +432,65 @@ if (typeof document !== 'undefined') {
     const line = Game.playSeason(player, focusKey, correct);
     player.history.push({ stage, age, ppg: line.ppg, champion: line.champion, allStar: line.allStar });
     const message = Game.advance(player);
+    Career.save(player);
 
     const number = (value, name) => el('div', '', '', el('b', String(value)), el('span', name));
     const board = el('div', '', 'scoreboard', number(line.ppg, 'points'), number(line.rpg, 'rebounds'), number(line.apg, 'assists'));
-    const badges = el('div', '', 'badges', el('span', `☁️ Training ${correct} of ${Game.QUESTIONS_PER_SEASON}`));
+    const badges = el('div', '', 'badges');
     if (line.champion) badges.append(el('span', '🏆 Champions!', 'gold'));
     if (line.allStar) badges.append(el('span', '⭐ All-Star', 'gold'));
     if (line.injured) badges.append(el('span', '🩹 Injured', 'hurt'));
-
-    let choices = [button('Next season', chooseFocus, 'primary')];
-    if (player.over) choices = [button('See your legacy', finish, 'primary')];
-    else if (player.awaiting === 'declare') {
-      choices = [
-        button('Enter the draft', () => { player.awaiting = null; draftNight(Game.draft(player)); }, 'primary'),
-        button('Stay in school', () => { player.awaiting = null; chooseFocus(); })];
-    } else if (player.awaiting === 'retire') {
-      choices = [
-        button('One more season', () => { player.awaiting = null; chooseFocus(); }, 'primary'),
-        button('Retire', () => { player.awaiting = null; player.over = true; finish(); })];
-    }
-    show(el('p', `${STAGES[stage]} season, age ${age}`, 'eyebrow'), el('h2', line.champion ? 'Champions!' : 'Season results'),
-      board, badges, el('p', message), actions(...choices));
+    show(el('p', `${STAGES[stage]} season, age ${age}`, 'eyebrow'), el('h2', line.champion ? 'You won the championship!' : 'Season results'),
+      board, badges, el('p', message), actions(...nextSteps()));
+    if (line.champion) arena.celebrate('CHAMPIONS!');
   }
 
-  function draftNight(message) {
-    show(el('p', '🎤 Draft night', 'eyebrow'), el('h2', message), actions(button('Start your first pro season', chooseFocus, 'primary')));
+  // What you can do between seasons. Also used when you come back to a saved career.
+  function nextSteps() {
+    const carryOn = () => { player.awaiting = null; Career.save(player); chooseFocus(); };
+    if (player.over) return [button('See your legacy', finish, 'primary')];
+    if (player.awaiting === 'declare') {
+      return [
+        button('Enter the draft', () => {
+          player.awaiting = null;
+          const message = Game.draft(player);
+          Career.save(player);
+          show(el('p', '🎤 Draft night', 'eyebrow'), el('h2', message), actions(button('Start your first pro season', chooseFocus, 'primary')));
+          if (player.stage === 'nba') arena.celebrate('DRAFTED!');
+        }, 'primary'),
+        button('Stay in school', carryOn)];
+    }
+    if (player.awaiting === 'retire') {
+      return [
+        button('One more season', carryOn, 'primary'),
+        button('Retire', () => { player.awaiting = null; player.over = true; Career.save(player); finish(); })];
+    }
+    return [button('Next season', chooseFocus, 'primary')];
   }
 
   function finish() {
+    claimLessons();
     const result = Game.legacy(player);
     saveBest(result.score);
     const facts = el('ul', '', 'legacy', ...[
-      `☁️ ${player.cloudPoints} cloud points, ${player.correct} of ${player.answered} questions right`,
+      `☁️ ${player.cloudPoints} cloud points, ${player.correct} of ${player.answered} game questions right`,
       `🏀 ${player.nbaSeasons} NBA seasons, ${result.avg} points a game`,
       `🏆 ${player.rings} championships · ⭐ ${player.allStars} All-Star picks`,
       `💰 $${player.money}M earned`].map((t) => el('li', t)));
     show(el('p', 'Career over', 'eyebrow'), el('h2', result.title),
       el('p', `Legacy score ${result.score} (best ${best()})`, 'legacy-score'), facts, actions(button('Start a new career', start, 'primary')));
+    if (player.rings) arena.celebrate(result.title.toUpperCase()); else arena.rest();
   }
 
-  start();
+  function resume() {
+    player = Career.load();
+    if (!player) return start();
+    before = { ...player };
+    if (player.awaiting) {
+      return show(el('h2', player.awaiting === 'declare' ? 'Enter the draft or stay in school?' : 'Keep playing or retire?'), actions(...nextSteps()));
+    }
+    chooseFocus();
+  }
+
+  resume();
 }

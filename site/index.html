@@ -3,47 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Cloud fundamentals in seven days.">
-  <title>Cloud notes</title>
+  <meta name="description" content="Learn cloud fundamentals by playing a basketball career from high school to the NBA.">
+  <title>Road to the League</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="index.html">Cloud notes</a>
+      <a class="brand" href="index.html">🏀 Road to the League</a>
       <nav aria-label="Main">
-        <a href="index.html" aria-current="page">Home</a>
+        <a href="index.html" aria-current="page">My career</a>
         <a href="basics.html">Basics</a>
         <a href="compute.html">Compute</a>
         <a href="storage.html">Storage</a>
         <a href="networking.html">Networking</a>
         <a href="permissions.html">Permissions</a>
         <a href="cost.html">Cost</a>
-        <a href="game.html">Game</a>
+        <a href="final.html">The Finals</a>
         <a href="about.html">About</a>
       </nav>
     </div>
   </header>
-  <main class="wrap">
-    <h1>Cloud fundamentals in seven days</h1>
-    <p class="lead">One short lesson a day: read it, try it, take the quiz, then explain it in your own words. No AWS account needed yet.</p>
-    <div class="cards">
-      <a class="card" href="basics.html" data-card="basics"><p class="eyebrow">Day 1</p><h2>Basics</h2><p>What the cloud is, and what a cloud engineer does.</p><p class="done"></p></a>
-      <a class="card" href="compute.html" data-card="compute"><p class="eyebrow">Day 2</p><h2>Compute</h2><p>Servers, containers and functions.</p><p class="done"></p></a>
-      <a class="card" href="storage.html" data-card="storage"><p class="eyebrow">Day 3</p><h2>Storage</h2><p>Files, disks and databases.</p><p class="done"></p></a>
-      <a class="card" href="networking.html" data-card="networking"><p class="eyebrow">Day 4</p><h2>Networking</h2><p>How a request finds your site.</p><p class="done"></p></a>
-      <a class="card" href="permissions.html" data-card="permissions"><p class="eyebrow">Day 5</p><h2>Permissions</h2><p>Who may do what.</p><p class="done"></p></a>
-      <a class="card" href="cost.html" data-card="cost"><p class="eyebrow">Day 6</p><h2>Cost</h2><p>What shows up on the bill.</p><p class="done"></p></a>
-    </div>
-    <h2 id="final">Day 7: the final question</h2>
-    <label for="note">What happens when someone opens a cloud-hosted website? Write your answer before you look.</label>
-    <textarea id="note" data-note="final" rows="5"></textarea>
-    <details>
-      <summary>Compare with a model answer</summary>
-      <p>The browser asks DNS for the site's IP address and connects over HTTPS. A CDN near the visitor returns a cached copy, or fetches the file from storage. If the page needs saved data, it calls an API, which runs code that reads a database. Permissions limit what each part can touch, and you pay for what gets used.</p>
-    </details>
+  <main class="wrap wide">
+    <h1 class="logo">Road to the League</h1>
+    <section class="arcade">
+      <div id="court" class="court"></div>
+      <div id="game" class="scene"><noscript>This game needs JavaScript.</noscript></div>
+    </section>
+    <div id="career-stats"></div>
+    <h2 class="camp">Training camp</h2>
+    <p>One level a day. Each star powers up your player.</p>
+    <div class="levels" id="gyms"></div>
   </main>
   <footer class="wrap">Built by Andrew while learning cloud.</footer>
-  <script src="learn.js"></script>
+  <script src="questions.js"></script>
+  <script src="career.js"></script>
+  <script src="arena.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
