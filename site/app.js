@@ -133,12 +133,14 @@ async function takeShot({ spot, open }) {
 async function readChapter(topic, level, coached) {
   const chapter = COURSE[topic].levels[level];
   let page = 0;
+  court.go('sky', { coach: true });
   while (page < chapter.pages.length) {
+    court.picture(VISUALS[topic][level][page]);
     const [name, text] = chapter.pages[page];
     const options = [{ label: page === chapter.pages.length - 1 ? (coached ? 'I am ready to play' : 'Take the quiz') : 'Next', className: 'main', value: 1 }];
     if (page) options.push({ label: 'Back', value: -1 });
     const body = el('div', 'read', el('span', 'tag', `${COURSE[topic].title}: ${chapter.title}, ${page + 1} of ${chapter.pages.length}`), el('h2', '', name), el('p', '', text));
-    page += await choose('', [body], options, true);
+    page += await choose('lesson', [body], options, true);
   }
   player.read = { ...player.read, [`${topic}-${level}`]: true };
   if (player.id) Career.save(player);

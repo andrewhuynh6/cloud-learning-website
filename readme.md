@@ -9,6 +9,7 @@ Play the [live game](https://andrewhuynh6.github.io/cloud-learning-website/), or
 | File | What is in it |
 | --- | --- |
 | `course.js` | The course: chapters, questions, labs, interview answers |
+| `visuals.js`, `sky.js` | The moving cloud picture for each lesson page |
 | `questions.js` | Extra warm-up questions |
 | `game.js` | Career rules: seasons, draft, retirement |
 | `app.js`, `app.css` | Screens and menus |

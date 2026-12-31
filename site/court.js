@@ -140,6 +140,39 @@ const Court = (() => {
       return r;
     }
 
+    // ---------- The sky classroom, where lessons happen
+    function paintSky(b) {
+      ['#5f9fc4', '#79b1cf', '#94c3d8', '#b3d6de', '#d3e6dc'].forEach((c, i) => box(b, 0, Math.round((i * H) / 5), W, Math.ceil(H / 5) + 1, c));
+      const x = Math.round(W * 0.88), y = Math.round(H * 0.3);
+      box(b, x - 8, y - 6, 16, 12, '#fff3d6'); box(b, x - 6, y - 8, 12, 16, '#fff3d6');
+    }
+    const roomy = () => W >= 330;
+    function drawSky() {
+      [[0.1, 0.08, 46, 16, 3], [0.5, 0.3, 34, 12, 2], [0.8, 0.12, 58, 18, 4], [0.3, 0.62, 40, 14, 2.4], [0.95, 0.5, 50, 16, 3.4]].forEach(([x, y, w, h, speed]) => {
+        const from = ((x * (W + 80) + (calm ? 0 : time * speed)) % (W + 80)) - 70;
+        g.globalAlpha = 0.6; g.drawImage(Sky.cloud(w, h, false), Math.round(from), Math.round(y * H)); g.globalAlpha = 1;
+      });
+      if (roomy()) for (let x = -20, i = 0; x < W; x += 54, i += 1) g.drawImage(Sky.cloud(72, 40, false), x + (calm ? 0 : Math.round(Math.sin(time * 0.6 + i) * 2)), floor - 14 + (i % 2) * 3);
+      if (s.plan) Sky.draw(g, s.plan, calm ? 0.45 : time);
+    }
+    const words = document.createElement('div');
+    words.className = 'labels';
+    holder.append(words);
+    function arrange() {
+      words.replaceChildren();
+      s.plan = null;
+      if (!s.scene) return;
+      const top = clear() + 4, side = roomy() ? 66 : 6, w = Math.min(W - side * 2, 330);
+      s.plan = Sky.layout(s.scene, { x: Math.round((W - w) / 2), y: top, w, h: Math.min(H - top - (roomy() ? 18 : 12), 170) });
+      const k = unit / (window.devicePixelRatio || 1);
+      for (const l of s.plan.labels) {
+        const tag = document.createElement('span');
+        tag.className = l.kind; tag.textContent = l.text;
+        tag.style.left = `${l.x * k}px`; tag.style.top = `${l.y * k}px`;
+        words.append(tag);
+      }
+    }
+
     function paintLocker(b) {
       box(b, 0, 0, W, floor, '#d9c79c'); box(b, 0, 0, W, 9, '#b39d6d');
       for (let x = 20; x < W; x += 70) { box(b, x, 4, 32, 4, INK); box(b, x + 1, 5, 30, 2, '#fffaf0'); }
@@ -339,12 +372,13 @@ const Court = (() => {
     function resize() {
       const dpr = window.devicePixelRatio || 1, w = holder.clientWidth * dpr, h = holder.clientHeight * dpr;
       if (!w || !h) return;
-      unit = Math.max(1, Math.min(Math.floor(w / 180), Math.floor(h / 150)));
+      unit = Math.max(1, Math.min(Math.floor(w / 180), Math.floor(h / (s.place === 'sky' ? 130 : 150))));
       W = Math.ceil(w / unit); H = Math.ceil(h / unit);
       canvas.width = W; canvas.height = H;
       canvas.style.width = `${(W * unit) / dpr}px`; canvas.style.height = `${(H * unit) / dpr}px`;
       floor = H - Math.max(24, Math.round(H * 0.17));
       backdrop = null;
+      arrange();
     }
     new ResizeObserver(resize).observe(holder);
     resize();
@@ -358,7 +392,7 @@ const Court = (() => {
         backdrop = document.createElement('canvas');
         backdrop.width = W; backdrop.height = H;
         const b = backdrop.getContext('2d');
-        if (s.place === 'street') paintStreet(b); else if (s.place === 'locker') paintLocker(b); else paintGym(b, s.place);
+        if (s.place === 'street') paintStreet(b); else if (s.place === 'sky') paintSky(b); else if (s.place === 'locker') paintLocker(b); else paintGym(b, s.place);
       }
       if (s.keys && s.aim) {
         s.pull = s.pull || { x: 32, y: -36 };
@@ -376,7 +410,8 @@ const Court = (() => {
       g.drawImage(backdrop, 0, 0);
       drawCrowd();
       drawBoard();
-      const locker = s.place === 'locker', x = manX(), beat = calm ? 0 : Math.floor(time * 5) % 2;
+      const sky = s.place === 'sky', locker = s.place === 'locker' || sky, x = sky ? W - 38 : manX(), beat = calm ? 0 : Math.floor(time * 5) % 2;
+      if (sky) drawSky();
       if (!locker) drawHoop();
       s.trail.forEach(([tx, ty], i) => box(g, tx - 1, ty - 1, i > 5 ? 3 : 2, i > 5 ? 3 : 2, 'rgba(255,250,240,0.7)'));
       if (s.guard) drawMan({ kit: 'rival', skin: 1, hair: 2, colour: 0, number: 8 }, s.mode === 'jump' || s.mode === 'air' ? 'guard1' : `guard${beat}`, x + 33, floor - (s.mode === 'jump' || (s.mode === 'air' && s.clock < 0.3) ? 6 : 0));
@@ -387,8 +422,10 @@ const Court = (() => {
       else if (s.mode === 'air') { pose = 'shoot'; lift = Math.max(0, 9 - s.clock * 40); }
       else if (s.aim) pose = 'ready';
       else if (locker || s.coach) pose = `stand${Math.floor(time * 1.4) % 2}`;
-      drawMan(s.look, pose, x, floor - lift);
-      if (s.coach) drawMan({ kit: 'coach', skin: 1, hair: 5, colour: 4 }, `point${Math.floor(time * 2) % 2}`, x - 48, floor);
+      if (!sky || roomy()) {
+        drawMan(s.look, pose, x, floor - lift);
+        if (s.coach) drawMan({ kit: 'coach', skin: 1, hair: 5, colour: 4 }, `point${Math.floor(time * 2) % 2}`, sky ? 34 : x - 48, floor);
+      }
       if (s.mode === 'jump') drawBall(x + 9, floor - 60 - lift);
       else if (s.ball) drawBall(s.ball.x, s.ball.y);
       else if (s.aim) drawBall(x + 12, floor - 36);
@@ -434,9 +471,14 @@ const Court = (() => {
     return {
       go(place, { coach = false, live = false } = {}) {
         calmDown();
-        if (s.place !== place) { s.place = place; backdrop = null; }
-        s.coach = coach; s.live = live; s.spot = 104;
-        canvas.setAttribute('aria-label', { street: 'An outdoor court with mountains behind it', locker: 'Your player in the locker room' }[place] || 'Your player on the court');
+        if (s.place !== place) { s.place = place; resize(); }
+        s.coach = coach; s.live = live; s.spot = 104; s.scene = null; arrange();
+        canvas.setAttribute('aria-label', { street: 'An outdoor court with mountains behind it', locker: 'Your player in the locker room', sky: 'A lesson in the clouds' }[place] || 'Your player on the court');
+      },
+      picture(text) {
+        s.scene = text ? Sky.read(text) : null;
+        arrange();
+        if (s.scene) canvas.setAttribute('aria-label', `Picture of the idea: ${[...s.scene.clouds, ...Object.values(s.scene.icons)].map((n) => n.label || n.icon).filter(Boolean).join(', ')}`);
       },
       dress(look) { s.look = { ...s.look, ...look }; },
       score(us, them) { s.us = us; s.them = them; },
