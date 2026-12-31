@@ -228,7 +228,7 @@ if (typeof document !== 'undefined') {
     if (player.over) return finish();
     const choices = Game.focusChoices(player).map(([key, f]) => button(`${f.label} (${f.topic})`, () => train(key)));
     show(header(), newsBox(), statsBar(), el('h2', 'What do you work on this season?'),
-      el('p', 'Answer cloud questions to train. More right answers, bigger gains.'), actions(...choices));
+      el('p', 'Learn a short lesson, then answer 3 questions. More right answers, bigger gains.'), actions(...choices));
   }
 
   const shuffle = (list) => {
@@ -251,8 +251,9 @@ if (typeof document !== 'undefined') {
     const { topic } = Game.FOCUS[focusKey];
     let asked = 0;
     let correct = 0;
+    const cards = Array.from({ length: Game.QUESTIONS_PER_SEASON }, () => draw(topic));
     const ask = () => {
-      const [question, options, why] = draw(topic);
+      const [question, options, why] = cards[asked];
       const feedback = el('div', '', 'news');
       const buttons = shuffle(options).map((option) => button(option, () => {
         const right = option === options[0];
@@ -275,7 +276,13 @@ if (typeof document !== 'undefined') {
       list.classList.add('answers');
       show(header(), el('p', `Training: ${topic} question ${asked + 1} of ${Game.QUESTIONS_PER_SEASON}`), el('h2', question), list, feedback);
     };
-    ask();
+    const teach = () => {
+      const facts = el('ul', '', 'lesson-card');
+      cards.forEach((card) => facts.append(el('li', card[3])));
+      show(header(), el('p', `Training: ${topic}`), el('h2', 'Learn these, then take the quiz'), facts,
+        actions(button('Quiz me', ask)));
+    };
+    teach();
   }
 
   function runEvent(focusKey, correct) {
