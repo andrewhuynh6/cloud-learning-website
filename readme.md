@@ -1,10 +1,18 @@
 # Cloud learning website
 
-**Road to the League:** a basketball career game that teaches cloud fundamentals. Lessons and quizzes power up your player. Plain HTML, CSS and JavaScript in `site/`.
+**Road to the League:** a pixel-art basketball career game that teaches cloud computing. Right answers get you open shots. Plain HTML, CSS and JavaScript in `site/`, with no build step.
 
 ## Start learning
 
-Open `site/index.html` in your browser and do one lesson a day. No AWS account needed.
+Play the [live game](https://andrewhuynh6.github.io/cloud-learning-website/), or open **Playbook** in the menu for the whole course: six topics, three levels each, with labs and interview practice. No AWS account needed.
+
+| File | What is in it |
+| --- | --- |
+| `course.js` | The course: chapters, questions, labs, interview answers |
+| `questions.js` | Extra warm-up questions |
+| `game.js` | Career rules: seasons, draft, retirement |
+| `app.js`, `app.css` | Screens and menus |
+| `court.js`, `sprites.js` | The court, ball physics and pixel art |
 
 The AWS steps below can wait until you finish the lessons.
 

@@ -2,86 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compute is where your code actually runs.">
-  <title>Compute | Road to the League</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta http-equiv="refresh" content="0; url=index.html#compute">
+  <title>Road to the League</title>
 </head>
-<body>
-  <header>
-    <div class="wrap">
-      <a class="brand" href="index.html">🏀 Road to the League</a>
-      <nav aria-label="Main">
-        <a href="index.html">My career</a>
-        <a href="basics.html">Basics</a>
-        <a href="compute.html" aria-current="page">Compute</a>
-        <a href="storage.html">Storage</a>
-        <a href="networking.html">Networking</a>
-        <a href="permissions.html">Permissions</a>
-        <a href="cost.html">Cost</a>
-        <a href="final.html">The Finals</a>
-        <a href="about.html">About</a>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap">
-    <div id="player-bar"></div>
-    <p class="eyebrow">Day 2 · 🏀 Shooting gym, trains Shooting</p>
-    <h1>Compute</h1>
-    <p class="lead">Compute is where your code actually runs.</p>
-    <div class="arcade" id="lesson-game" hidden><div class="court" id="court"></div><div class="scene" id="lesson-panel"></div></div>
-    <p class="picture"><strong>Picture it:</strong> A virtual machine is renting a whole kitchen. A function is ordering one dish: you pay only when you order.</p>
-    <h2>Playbook</h2>
-    <dl>
-      <div class="idea"><dt>Virtual machine (Amazon EC2)</dt><dd>A server you rent. You manage the operating system and updates.</dd></div>
-      <div class="idea"><dt>Container (Docker, Amazon ECS)</dt><dd>Your app packaged with what it needs, so it runs the same on any machine.</dd></div>
-      <div class="idea"><dt>Function (AWS Lambda)</dt><dd>Code that runs only when called. No server to manage.</dd></div>
-      <div class="idea"><dt>Scaling and load balancing</dt><dd>Add or remove copies as traffic changes. A load balancer shares requests between them.</dd></div>
-    </dl>
-    <h2>Try it (no AWS account needed)</h2>
-    <p>In the project folder, run your own server, open <code>http://localhost:8000</code>, and watch each request appear in Terminal. Press Control-C to stop.</p>
-    <pre><code>python3 -m http.server 8000 --directory site</code></pre>
-    <h2 class="quiz-title">Quiz</h2>
-    <form class="quiz" data-lesson="compute">
-      <fieldset data-answer="0">
-        <legend>1. Code should run only when a file is uploaded. Best fit?</legend>
-        <label><input type="radio" name="q0" value="0"> A function (Lambda)</label>
-        <label><input type="radio" name="q0" value="1"> A virtual machine running all month</label>
-        <label><input type="radio" name="q0" value="2"> A bigger laptop</label>
-        <p class="why" hidden>Functions run on an event and you pay per use.</p>
-      </fieldset>
-      <fieldset data-answer="1">
-        <legend>2. On EC2, who updates the operating system?</legend>
-        <label><input type="radio" name="q1" value="0"> AWS always</label>
-        <label><input type="radio" name="q1" value="1"> You</label>
-        <label><input type="radio" name="q1" value="2"> Your visitors</label>
-        <p class="why" hidden>With a virtual machine, the operating system is your job.</p>
-      </fieldset>
-      <fieldset data-answer="1">
-        <legend>3. What problem do containers mainly solve?</legend>
-        <label><input type="radio" name="q2" value="0"> Slow internet</label>
-        <label><input type="radio" name="q2" value="1"> An app working on one machine but not another</label>
-        <label><input type="radio" name="q2" value="2"> Forgotten passwords</label>
-        <p class="why" hidden>The app travels with its dependencies.</p>
-      </fieldset>
-      <fieldset data-answer="0">
-        <legend>4. Traffic doubles and you add a second copy of the app. This is</legend>
-        <label><input type="radio" name="q3" value="0"> Scaling out</label>
-        <label><input type="radio" name="q3" value="1"> Caching</label>
-        <label><input type="radio" name="q3" value="2"> Encrypting</label>
-        <p class="why" hidden>More copies is scaling out. A bigger machine is scaling up.</p>
-      </fieldset>
-      <button type="submit">Take my shots</button>
-      <p class="score" role="status"></p>
-    </form>
-    <h2>In your own words</h2>
-    <label for="note">Explain this to a friend in three sentences. It saves in this browser only.</label>
-    <textarea id="note" data-note="compute" rows="4"></textarea>
-    <p class="next"><a href="storage.html">Next: Storage</a></p>
-  </main>
-  <footer class="wrap">Built by Andrew while learning cloud.</footer>
-  <script src="career.js"></script>
-  <script src="arena.js"></script>
-  <script src="learn.js"></script>
-</body>
+<body><a href="index.html#compute">Open the game</a></body>
 </html>

@@ -2,43 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Learn cloud fundamentals by playing a basketball career from high school to the NBA.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A basketball career game that teaches cloud computing, from the fundamentals to real outages.">
+  <meta name="theme-color" content="#1d1a26">
   <title>Road to the League</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <a class="brand" href="index.html">🏀 Road to the League</a>
-      <nav aria-label="Main">
-        <a href="index.html" aria-current="page">My career</a>
-        <a href="basics.html">Basics</a>
-        <a href="compute.html">Compute</a>
-        <a href="storage.html">Storage</a>
-        <a href="networking.html">Networking</a>
-        <a href="permissions.html">Permissions</a>
-        <a href="cost.html">Cost</a>
-        <a href="final.html">The Finals</a>
-        <a href="about.html">About</a>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap wide">
-    <h1 class="logo">Road to the League</h1>
-    <section class="arcade">
-      <div id="court" class="court"></div>
-      <div id="game" class="scene"><noscript>This game needs JavaScript.</noscript></div>
-    </section>
-    <div id="career-stats"></div>
-    <h2 class="camp">Training camp</h2>
-    <p>One level a day. Each star powers up your player.</p>
-    <div class="levels" id="gyms"></div>
+  <main id="app">
+    <div id="stage"></div>
+    <section id="panel" aria-live="polite"></section>
   </main>
-  <footer class="wrap">Built by Andrew while learning cloud.</footer>
-  <script src="questions.js"></script>
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="sprites.js"></script>
   <script src="career.js"></script>
-  <script src="arena.js"></script>
+  <script src="court.js"></script>
+  <script src="course.js"></script>
+  <script src="questions.js"></script>
   <script src="game.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
