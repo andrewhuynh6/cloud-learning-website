@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Storage is where your data stays when nothing is running.">
+  <title>Storage | Cloud notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Cloud notes</a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="storage.html" aria-current="page">Storage</a>
+        <a href="compute.html">Compute</a>
+        <a href="networking.html">Networking</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Storage</h1>
+    <p class="lead">Storage is where your data stays when nothing is running.</p>
+    <h2>Key ideas</h2>
+    <dl>
+      <dt>Object storage (Amazon S3)</dt>
+      <dd>Keeps whole files, called objects, in containers called buckets. Good for web pages, images and backups.</dd>
+      <dt>Block storage (Amazon EBS)</dt>
+      <dd>A virtual hard drive attached to a server.</dd>
+      <dt>Databases (Amazon DynamoDB, RDS)</dt>
+      <dd>Keep records you need to search and update. DynamoDB looks items up by key; RDS runs SQL databases.</dd>
+      <dt>Access control</dt>
+      <dd>Buckets are private by default. You grant only the access something needs.</dd>
+    </dl>
+    <h2>On this site</h2>
+    <p>These pages are files in a private S3 bucket. Only CloudFront is allowed to read them.</p>
+    <h2>In my own words</h2>
+    <!-- Replace this paragraph with your own explanation. -->
+    <p class="todo">To write: explain this topic as if a friend asked, in three sentences.</p>
+    <h2>Check yourself</h2>
+    <ul>
+      <li>Why keep the bucket private if the website is public?</li>
+      <li>When would you pick a database over S3?</li>
+    </ul>
+  </main>
+  <footer class="wrap">Built by Andrew while learning cloud.</footer>
+</body>
+</html>

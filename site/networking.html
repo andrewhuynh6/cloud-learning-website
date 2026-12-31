@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Networking is how a request gets from a browser to your code and back.">
+  <title>Networking | Cloud notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Cloud notes</a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="storage.html">Storage</a>
+        <a href="compute.html">Compute</a>
+        <a href="networking.html" aria-current="page">Networking</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Networking</h1>
+    <p class="lead">Networking is how a request gets from a browser to your code and back.</p>
+    <h2>Key ideas</h2>
+    <dl>
+      <dt>DNS</dt>
+      <dd>Turns a name like example.com into an address that computers use.</dd>
+      <dt>HTTPS</dt>
+      <dd>HTTP with encryption, so others cannot read or change the traffic.</dd>
+      <dt>Regions and availability zones</dt>
+      <dd>A region is a geographic area. Each region has several separate zones, so one failure need not take everything down.</dd>
+      <dt>Content delivery network (Amazon CloudFront)</dt>
+      <dd>Keeps copies of files at locations close to visitors, which makes pages load faster.</dd>
+      <dt>Virtual private cloud (VPC)</dt>
+      <dd>Your own isolated network inside AWS, with rules for what can talk to what.</dd>
+    </dl>
+    <h2>On this site</h2>
+    <p>Your browser looks up the CloudFront address, connects over HTTPS, and gets a cached copy or one fetched from S3.</p>
+    <h2>In my own words</h2>
+    <!-- Replace this paragraph with your own explanation. -->
+    <p class="todo">To write: explain this topic as if a friend asked, in three sentences.</p>
+    <h2>Check yourself</h2>
+    <ul>
+      <li>What happens between typing the address and seeing the page?</li>
+      <li>What does caching change when you upload a new version?</li>
+    </ul>
+  </main>
+  <footer class="wrap">Built by Andrew while learning cloud.</footer>
+</body>
+</html>
